@@ -106,6 +106,23 @@ export async function updateProject(projectId: string,data:{name?: string; cover
 }
 
 
+// Members, lists, tasks, messages and commits all reference the project with
+// ON DELETE RESTRICT, so they have to go first, in one transaction.
 export async function deleteProject(projectId: string){
-    await prisma.project.delete({where:{ id: projectId}});
+    await prisma.$transaction(async (tx) => {
+        // The live database also has a ProjectRepository table (GitHub repo links from the
+        // arnav branch) that isn't in this schema yet. Clear it only where it exists.
+        const rows = await tx.$queryRaw<{ exists: boolean }[]>`
+            SELECT to_regclass('public."ProjectRepository"') IS NOT NULL AS "exists"`;
+        if (rows[0]?.exists) {
+            await tx.$executeRaw`DELETE FROM "ProjectRepository" WHERE "projectId" = ${projectId}`;
+        }
+        await tx.mention.deleteMany({ where: { message: { projectId } } });
+        await tx.message.deleteMany({ where: { projectId } });
+        await tx.task.deleteMany({ where: { projectId } });
+        await tx.commit.deleteMany({ where: { projectId } });
+        await tx.list.deleteMany({ where: { projectId } });
+        await tx.projectMember.deleteMany({ where: { projectId } });
+        await tx.project.delete({ where: { id: projectId } });
+    });
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X, Download, KeyRound, FolderGit2, Settings2, GitCommitHorizontal, Copy, Check, Loader2,
   CheckCircle2, Monitor, ChevronDown, ExternalLink,
@@ -60,6 +60,14 @@ export function ConnectDesktopModal({ projectId, projectName, userId, onCancel, 
   const connected = connection.state === 'connected';
   const [showSteps, setShowSteps] = useState(false);
   const stepsVisible = !connected || showSteps;
+  const close = connected ? onDone : onCancel;
+
+  // Escape closes the dialog too
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [close]);
 
   const steps: { icon: React.ElementType; title: string; body: React.ReactNode }[] = [
     {
@@ -151,12 +159,14 @@ export function ConnectDesktopModal({ projectId, projectName, userId, onCancel, 
           <div className="absolute inset-x-0 bottom-0 h-1/2 hills opacity-60" aria-hidden />
           <button
             onClick={connected ? onDone : onCancel}
-            className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white bg-[#0B0C0A]/40 hover:bg-[#0B0C0A]/60 transition-colors"
+            type="button"
+            className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white bg-[#0B0C0A]/40 hover:bg-[#0B0C0A]/60 transition-colors"
             aria-label="Close"
           >
             <X size={18} />
           </button>
-          <div className="relative flex items-center gap-3">
+          {/* pr-12 keeps the title clear of the close button */}
+          <div className="relative flex items-center gap-3 pr-12">
             <span className="w-11 h-11 rounded-2xl bg-[#D0E36A] text-[#0B0C0A] flex items-center justify-center shrink-0">
               <Monitor size={20} />
             </span>

@@ -829,15 +829,6 @@ export function Board() {
             </button>
           )}
 
-          {/* Socket live status */}
-          <div className={cn(
-            'flex items-center gap-1.5 px-3 py-1.5 rounded-full border',
-            socketConnected ? 'text-[#D0E36A] bg-[#D0E36A]/10 border-[#D0E36A]/25' : 'text-yellow-400 bg-yellow-500/10 border-yellow-500/25'
-          )}>
-            <div className={cn("w-1.5 h-1.5 rounded-full", socketConnected ? "bg-[#D0E36A] animate-pulse-glow" : "bg-yellow-500 animate-pulse")} />
-            <span className="text-[11px] font-semibold">{socketConnected ? 'Live' : 'Connecting…'}</span>
-          </div>
-
           <Link
             to={`/projects/${projectId}/members`}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#151713] border border-white/10 text-[#A1A69B] hover:text-[#F4F5EF] hover:border-white/20 transition-colors"
