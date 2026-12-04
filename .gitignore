@@ -96,6 +96,7 @@ out/
 # ================================
 *.db
 *.db-journal
+backend/.test-db/
 
 # ================================
 # AI Agents & Editors
